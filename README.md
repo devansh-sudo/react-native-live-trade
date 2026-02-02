@@ -1,97 +1,109 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 🚀 React Native Live Trade Chart — BTC/USDT
 
-# Getting Started
+React Native application that visualizes real-time BTC/USDT trade data from Finnhub WebSocket API using `react-native-skia`.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## 📱 Screenshots
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+![App Screenshot](file:///Users/sourceinfosys/Documents/react-UI/Assignment/src/screenshot/homescreen.jpg)
+![App Screenshot](file:///Users/sourceinfosys/Documents/react-UI/Assignment/src/screenshot/Screenshot-iPhone 16e.jpg)
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
+## 🛠️ Setup Steps
+
+### 1. Prerequisites
+- Node.js (v18+)
+- React Native CLI
+- Android Studio / Xcode
+- [Finnhub API Key](https://finnhub.io/register)
+
+### 2. Installation
+```bash
+# Clone the repository (or enter directory)
+cd Assignment
+
+# Install dependencies
+npm install
+
+# Install iOS dependencies (if on Mac)
+cd ios && pod install && cd ..
+```
+
+### 3. Environment Variables
+Create a `.env` file in the root directory:
+```env
+FINNHUB_API_KEY=your_api_key_here
+```
+
+### 4. Running the App
+```bash
+# Start Metro Bundler
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# Run on Android
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# Run on iOS
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🏗️ Architecture Explanation
 
-## Step 3: Modify your app
+The application follows a modular, event-driven architecture designed for high-frequency data updates.
 
-Now that you have successfully run the app, let's make changes!
+### Core Modules:
+- **`WebSocketService`**: A singleton service that manages the connection to Finnhub, handles subscriptions, and implements an exponential backoff reconnection strategy.
+- **`useTradeSocket`**: A custom React hook that bridges the WebSocket service with the UI, managing trade buffering and batched state updates.
+- **`tradeProcessor`**: Pure utility functions for normalizing trade data, calculating real-time statistics (High, Low, Change), and maintaining a sliding window of trades.
+- **`chartHelpers`**: Math utilities for scaling data points to Skia canvas coordinates and generating chart paths.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Data Flow:
+1. **Source**: WebSocket receives raw JSON trade data.
+2. **Buffer**: `useTradeSocket` pushes data into a pending buffer.
+3. **Throttle**: Every 500ms, the buffer is flushed to the React state.
+4. **Transform**: `useMemo` hooks transform the trade history into Skia-optimized paths.
+5. **Render**: `react-native-skia` draws the charts using GPU-accelerated commands.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+---
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## ⚡ Performance Considerations
 
-## Congratulations! :tada:
+To maintain 60 FPS and zero UI freezes during high-volume trading sessions:
 
-You've successfully run and modified your React Native App. :partying_face:
+- **Batched Updates**: UI updates are throttled to 500ms (configured in `config.ts`) to prevent the React render cycle from becoming a bottleneck.
+- **GPU Acceleration**: Used `@shopify/react-native-skia` for rendering charts instead of standard SVG or View-based libraries, offloading draw calls to the GPU.
+- **Data Pruning**: Maintains a sliding window of the last 1000 trades in memory, and only renders the last 100 points in the active chart view.
+- **Memoization**: Heavily utilized `React.memo`, `useMemo`, and `useCallback` to prevent unnecessary re-renders of complex chart components.
+- **Batched Ref Updates**: Uses `useRef` for high-frequency pending data to avoid premature state triggers.
 
-### Now what?
+---
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## 🧪 Testing
 
-# Troubleshooting
+The project includes a comprehensive suite of unit tests for all core logic:
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+```bash
+# Run all tests
+npm test
+```
 
-# Learn More
+- **`timeFormatter.test.ts`**: Verifies 7 Different time formats.
+- **`tradeProcessor.test.ts`**: Validates trade normalization and sliding window logic.
+- **`chartHelpers.test.ts`**: Ensures scaling and conversion logic is mathematically correct.
 
-To learn more about React Native, take a look at the following resources:
+---
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## 📦 APK File
+
+The production-ready Android APK is located at:
+`android/app/build/outputs/apk/release/app-release.apk`
+
+To generate a new release build:
+```bash
+cd android
+./gradlew assembleRelease
+```
