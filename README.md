@@ -32,7 +32,12 @@ cd ios && pod install && cd ..
 ```
 
 ### 3. Environment Variables
-Create a `.env` file in the root directory:
+Copy the `.env.example` file to create your `.env` file:
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and add your Finnhub API key:
 ```env
 FINNHUB_API_KEY=your_api_key_here
 ```

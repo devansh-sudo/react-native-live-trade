@@ -6,6 +6,8 @@ module.exports = {
       path: '.env',
       safe: false,
       allowUndefined: true,
+      blocklist: null,
+      allowlist: null,
     }],
     'react-native-reanimated/plugin',
   ],

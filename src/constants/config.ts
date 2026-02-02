@@ -4,6 +4,17 @@
 
 import { FINNHUB_API_KEY } from '@env';
 
+// Debug: Log API key status (masked for security)
+if (__DEV__) {
+    const apiKeyValue = FINNHUB_API_KEY || '';
+    const maskedKey = apiKeyValue ? `${apiKeyValue.substring(0, 4)}...${apiKeyValue.substring(apiKeyValue.length - 4)}` : 'MISSING';
+    console.log('[Config] API Key Status:', {
+        exists: !!apiKeyValue,
+        length: apiKeyValue?.length || 0,
+        masked: maskedKey,
+    });
+}
+
 /**
  * WebSocket configuration
  */
@@ -12,7 +23,7 @@ export const WEBSOCKET_CONFIG = {
     URL: 'wss://ws.finnhub.io',
 
     /** API Key from environment */
-    API_KEY: FINNHUB_API_KEY || '',
+    API_KEY: (FINNHUB_API_KEY || '').trim(),
 
     /** Trading symbol to subscribe to */
     SYMBOL: 'BINANCE:BTCUSDT',

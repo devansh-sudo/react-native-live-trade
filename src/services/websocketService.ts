@@ -45,7 +45,11 @@ class WebSocketService {
             return;
         }
 
-        if (!WEBSOCKET_CONFIG.API_KEY) {
+        if (!WEBSOCKET_CONFIG.API_KEY || WEBSOCKET_CONFIG.API_KEY.trim() === '') {
+            this.log('API Key check failed:', {
+                apiKeyExists: !!WEBSOCKET_CONFIG.API_KEY,
+                apiKeyLength: WEBSOCKET_CONFIG.API_KEY?.length || 0,
+            });
             this.handleError(ERROR_MESSAGES.INVALID_API_KEY);
             return;
         }
